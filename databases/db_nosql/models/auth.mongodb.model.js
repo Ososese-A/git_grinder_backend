@@ -1,15 +1,16 @@
 const mongoose = require("mongoose")
+const userSchema = require("./user.mongodb.model")
 
 const authValidationSchema = new mongoose.Schema({
+    // role: String
     role: {
         type: mongoose.Schema.Types.String,
-        required: true
+        enum: ["user", "admin"],
+        default: "user"
     },
 
-    username: {
-        type: mongoose.Schema.Types.String,
-        required: true,
-        unique: true
+    user: {
+        type: userSchema
     },
 
     password: {

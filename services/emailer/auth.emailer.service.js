@@ -40,6 +40,42 @@ module.exports = {
         }
     },
 
+    sendConfirmationEmail: async (receiver, token, url) => {
+
+        if (!receiver || !token) {
+            throw new Error("Receiver and content is missing but they are required")
+        }
+
+        const templateDirPath = path.join(__dirname, "templates")
+        const templatePath = path.join(templateDirPath, "confirmEmail.template.hbs")
+        const resetUrl = `${url}/reset?token=${token}`
+
+        try {
+
+            const transporter = nodemailer.createTransport({
+                host: process.env.SMTP_HOST,
+                port: process.env.SMTP_PORT,
+                auth: {
+                    user: process.env.SMTP_USER,
+                    pass: process.env.SMTP_PASSWORD
+                }
+            })
+
+            await transporter.sendMail({
+                from: process.env.SMTP_USER,
+                to: receiver,
+                subject: "Email Confirmation",
+                html: getEmailTemplate(templatePath, {
+                    confirmationUrl
+                })
+            })
+
+        } catch (err) {
+            logToConsole("auth emailer service send confirmation email", err.message)
+            throw new Error(err.message)
+        }
+    },
+
     otpEmail: async (receiver, otp) => {
         if (!receiver || !otp) {
             throw new Error("Receiver and content is missing but they are required")

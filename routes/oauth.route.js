@@ -3,6 +3,8 @@ const githubPassport = require('../configs/oauth_strategies/github.strategy.conf
 const googlePassport = require('../configs/oauth_strategies/google.strategy.config')
 const { generateToken } = require("../utility/auth.token.utility")
 const { logToConsole } = require("../utility/sample.utility")
+const { onboarding, confirmEmail, sendEmail } = require("../controllers/oauth.controller")
+const authMiddleware = require("../middleware/auth.middleware")
 
 const router = express.Router()
 
@@ -12,11 +14,17 @@ router.get("/github/callback",
     githubPassport.authenticate("github", {session: false, failureRedirect: "/home"}),
     (req, res) => {
         const token = generateToken(req.user._id)
-        console.log("Git hub callback")
-        console.log("Authenticated user:", req.user.email)
-        res.redirect(`/dashboard?token=${token}`)
+        res.setHeader("Authorization", `Bearer ${token}`);
+        // res.redirect(`/dashboard?token=${token}`)
+        res.json({ user: req.user });
     }
 )
+
+router.get("/confirmEmail/send", authMiddleware, sendEmail)
+
+router.get("/confirmEmail/confirm", confirmEmail)
+
+router.post("/onboarding/:section", authMiddleware, onboarding)
 
 router.get("/google", googlePassport.authenticate("google", {scope: ["profile", "email"]}))
 

@@ -1,8 +1,9 @@
 const passport =  require('passport')
 const GithubStrategy = require('passport-github2').Strategy
 const axios = require('axios')
-const OAuth = require('../../databases/db_nosql/models/oauth.mongodb.model')
 const { logToConsole } = require("../../utility/sample.utility")
+const { login } = require('../../controllers/oauth.controller')
+const { signUp } = require('../../controllers/auth.controller')
 
 passport.use(new GithubStrategy({
     clientID: process.env.GITHUB_CLIENT_ID,
@@ -32,16 +33,12 @@ passport.use(new GithubStrategy({
         let user = await OAuth.findOne({email})
 
         if (!user) {
-            user = await OAuth.create({
-                role: "user",
-                username: profile.username,
-                email,
-                // gitId: profile.id,
-                // profilePhoto: profile.photos[0]?.value,
-            })
+            // sign up
+            signUp(profile, user)
+        } else {
+            // login
+            login(user)
         }
-
-        done(null, user)
     } catch (err) {
         logToConsole("SignUp/login from github oauth strategy", err.message)
         done(err)
