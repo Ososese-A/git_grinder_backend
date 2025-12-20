@@ -2,8 +2,8 @@ const passport =  require('passport')
 const GithubStrategy = require('passport-github2').Strategy
 const axios = require('axios')
 const { logToConsole } = require("../../utility/sample.utility")
-const { login } = require('../../controllers/oauth.controller')
-const { signUp } = require('../../controllers/auth.controller')
+const { login, signup } = require('../../controllers/oauth.controller')
+const Auth = require('../../databases/db_nosql/models/auth.mongodb.model')
 
 passport.use(new GithubStrategy({
     clientID: process.env.GITHUB_CLIENT_ID,
@@ -30,14 +30,14 @@ passport.use(new GithubStrategy({
         email = emailList.find((email) => email.primary)?.email || emailList[0].email
 
         //add user to the db if user i not already in the db
-        let user = await OAuth.findOne({email})
+        let user = await Auth.findOne({email})
 
         if (!user) {
             // sign up
-            signUp(profile, user)
+            signup(profile, email, done)
         } else {
             // login
-            login(user)
+            login(user, done)
         }
     } catch (err) {
         logToConsole("SignUp/login from github oauth strategy", err.message)
@@ -54,7 +54,7 @@ passport.serializeUser(
 passport.deserializeUser(
     async (id, done) => {
         try {
-            const user = await OAuth.findById(id)
+            const user = await Auth.findById(id)
             done(null, user)
         } catch (err) {
             done(err)

@@ -1,0 +1,94 @@
+<form id="user">
+    <input type="text" name="username" id="username">
+    <input type="submit" value="Submit">
+</form>
+
+<form id="usage">
+    <input type="radio" name="usage" value="School" id="School"> <label>School</label> <br>
+    <input type="radio" name="usage" value="Work" id="Work"> <label>Work</label> <br>
+    <input type="radio" name="usage" value="Personal projects" id="Personal projects"> <label>Personal projects</label> <br>
+    <input type="radio" name="usage" value="Open Source Collaboration" id="Open Source Collaboration"> <label>Open Source Collaboration</label> <br>
+    <input type="radio" name="usage" value="Something else" id="Something else"> <label>Something else</label> <br> <br>
+    <input type="submit" value="Submit">
+</form>
+
+<form id="invites">
+    <input type="email" name="inviteA" id="inviteA"> <br>
+    <input type="email" name="inviteB" id="inviteB"> <br>
+    <input type="email" name="inviteC" id="inviteC">
+
+    <input type="submit" value="Submit">
+</form>
+
+<p class="view"></p>
+
+<script>
+    const formElement = document.getElementById("user")
+    const displayElement = document.querySelector(".view")
+    formElement.addEventListener("submit", (e) => {
+        e.preventDefault()
+        const formData = new FormData(formElement)
+        const username = formData.get("username")
+
+        // displayElement.innerHTML = username
+
+        fetch("/api/v1/oauth/onboarding/username", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({username: username})
+        })
+            .then(res => res.json())
+            .then(data => {
+                console.log(data.user)
+                displayElement.innerHTML = "ALL done"
+            })
+    })
+
+    const usageElement = document.getElementById("usage")
+    usageElement.addEventListener("submit", (e) => {
+        e.preventDefault()
+        const formData = new FormData(usageElement)
+        const usage = formData.get("usage")
+
+        console.log("usage")
+        console.log(usage)
+
+        fetch(
+            "/api/v1/oauth/onboarding/usage",
+            {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                },
+                body: JSON.stringify({usage})
+            }
+        ).then(res => res.json()).then(data => console.log(data))
+    })
+
+    const inviteElement = document.getElementById("invites")
+    inviteElement.addEventListener("submit", (e) => {
+        e.preventDefault()
+        const formData = new FormData(inviteElement)
+        const inviteA = formData.get("inviteA")
+        const inviteB = formData.get("inviteB")
+        const inviteC = formData.get("inviteC")
+
+        const invites = [inviteA, inviteB, inviteC]
+
+        console.log("Invites")
+        console.log(invites)
+
+        fetch(
+            "/api/v1/oauth/onboarding/invites",
+            {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                },
+                body: JSON.stringify({invites: invites.filter(Boolean)})
+            }
+        ).then(res => res.json()).then(data => console.log(data))
+    })
+</script>

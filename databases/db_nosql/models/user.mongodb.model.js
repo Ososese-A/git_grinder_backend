@@ -50,6 +50,12 @@ const userSchema = new mongoose.Schema({
         type: [mongoose.Schema.Types.String]
     },
 
+    // level: String
+    level: {
+        type: mongoose.Schema.Types.String,
+        enum: ["School", "Work", "Personal projects", "Open Source Collaboration", "Something else"]
+    },
+
     // usage: String
     usage: {
         type: mongoose.Schema.Types.String,
@@ -133,7 +139,13 @@ const userSchema = new mongoose.Schema({
     // isCliActive: Boolean
     isCliActive: {
         type: mongoose.Schema.Types.Boolean,
+        default: false
     },
+
+    // cli token string
+    cliToken: {
+        type: mongoose.Schema.Types.String
+    }
 
 }, {timestamps: true})
 

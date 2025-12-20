@@ -40,6 +40,43 @@ module.exports = {
         }
     },
 
+    sendInviteEmail: async (receiver, sender) => {
+
+        if (!receiver || !sender) {
+            throw new Error("Receiver and sender are missing but they are required")
+        }
+
+        const templateDirPath = path.join(__dirname, "templates")
+        const templatePath = path.join(templateDirPath, "invites.template.hbs")
+        const frontendUrl = process.env.FRONTEND_URL
+
+        try {
+
+            const transporter = nodemailer.createTransport({
+                host: process.env.SMTP_HOST,
+                port: process.env.SMTP_PORT,
+                auth: {
+                    user: process.env.SMTP_USER,
+                    pass: process.env.SMTP_PASSWORD
+                }
+            })
+
+            await transporter.sendMail({
+                from: process.env.SMTP_USER,
+                to: receiver,
+                subject: "Git Grinder Invite",
+                html: getEmailTemplate(templatePath, {
+                    frontendUrl,
+                    sender
+                })
+            })
+
+        } catch (err) {
+            logToConsole("auth emailer service send confirmation email", err.message)
+            throw new Error(err.message)
+        }
+    },
+
     sendConfirmationEmail: async (receiver, token, url) => {
 
         if (!receiver || !token) {
@@ -48,7 +85,7 @@ module.exports = {
 
         const templateDirPath = path.join(__dirname, "templates")
         const templatePath = path.join(templateDirPath, "confirmEmail.template.hbs")
-        const resetUrl = `${url}/reset?token=${token}`
+        const resetUrl = `${url}?token=${token}`
 
         try {
 
@@ -66,7 +103,7 @@ module.exports = {
                 to: receiver,
                 subject: "Email Confirmation",
                 html: getEmailTemplate(templatePath, {
-                    confirmationUrl
+                    resetUrl
                 })
             })
 

@@ -3,8 +3,9 @@ const githubPassport = require('../configs/oauth_strategies/github.strategy.conf
 const googlePassport = require('../configs/oauth_strategies/google.strategy.config')
 const { generateToken } = require("../utility/auth.token.utility")
 const { logToConsole } = require("../utility/sample.utility")
-const { onboarding, confirmEmail, sendEmail } = require("../controllers/oauth.controller")
-const authMiddleware = require("../middleware/auth.middleware")
+const { onboarding, confirmEmail, sendEmail, logout, grinderLogin, grinderLogout } = require("../controllers/oauth.controller")
+const oauthMiddleware = require("../middleware/oauth.middleware")
+const grinderLoginValidator = require("../models/validation/grinder.login.validation.schema")
 
 const router = express.Router()
 
@@ -14,17 +15,26 @@ router.get("/github/callback",
     githubPassport.authenticate("github", {session: false, failureRedirect: "/home"}),
     (req, res) => {
         const token = generateToken(req.user._id)
-        res.setHeader("Authorization", `Bearer ${token}`);
-        // res.redirect(`/dashboard?token=${token}`)
-        res.json({ user: req.user });
+        // res.setHeader("Authorization", `Bearer ${token}`);
+        // res.json({ user: req.user });
+
+        // res.redirect(`${process.env.FRONTEND_URL}?token=${token}`)
+
+        res.cookie("jwt", token, {
+            httpOnly: true,
+            secure: process.env.COOKIE_SECURE,
+            sameSite: "strict"
+        })
+        
+        res.redirect(`${process.env.FRONTEND_URL}`)
     }
 )
 
-router.get("/confirmEmail/send", authMiddleware, sendEmail)
+router.get("/confirmEmail/send", oauthMiddleware, sendEmail)
 
 router.get("/confirmEmail/confirm", confirmEmail)
 
-router.post("/onboarding/:section", authMiddleware, onboarding)
+router.post("/onboarding/:section", oauthMiddleware, onboarding)
 
 router.get("/google", googlePassport.authenticate("google", {scope: ["profile", "email"]}))
 
@@ -33,8 +43,17 @@ router.get("/google/callback",
     (req, res) => {
         const token = generateToken(req.user._id)
         logToConsole("oauth google route", req.user)
-        res.redirect(`/dashboard?token=${token}`)
+        res.redirect(`${process.env.FRONTEND_URL}?token=${token}`)
     }
 )
+
+router.post("/logout", oauthMiddleware, logout)
+
+// based on this we need to create a new grinder middleware to make sure that we do not expose the jwt so we will use emails for the requests then we will confirm the validity of the email and the token in the middle ware then go to the route to do what needs to be done
+// OR we just use the jwt for now
+router.post("/grinder/login", grinderLoginValidator, grinderLogin)
+
+//remember to add in the grinder auth middle ware here after you make it
+router.post("/grinder/logout", grinderLogout)
 
 module.exports = router

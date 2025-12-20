@@ -5,6 +5,32 @@ const handlebars = require('handlebars');
 const path = require('path');
 const { logToConsole } = require('../utility/sample.utility');
 
+router.get('/oauth/onboard', (req, res) => {
+    const viewPath = path.join(__dirname, "../tests/views/oauthOnboard.view.test.hbs")
+    fs.readFile(viewPath, 'utf8', (err, source) => {
+        if (err) {
+            logToConsole("test views routes oauth frontend", err)
+            return res.status(500).send('Template error')
+        }
+        const template = handlebars.compile(source)
+        const html = template()
+        res.send(html)
+    })
+})
+
+router.get('/oauth/frontend', (req, res) => {
+    const viewPath = path.join(__dirname, "../tests/views/oauthFrontend.view.test.hbs")
+    fs.readFile(viewPath, 'utf8', (err, source) => {
+        if (err) {
+            logToConsole("test views routes oauth frontend", err)
+            return res.status(500).send('Template error')
+        }
+        const template = handlebars.compile(source)
+        const html = template()
+        res.send(html)
+    })
+})
+
 router.get('/oauth', (req, res) => {
     const viewPath = path.join(__dirname, "../tests/views/oauth.view.test.hbs")
     fs.readFile(viewPath, 'utf8', (err, source) => {
