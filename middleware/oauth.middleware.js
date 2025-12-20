@@ -6,8 +6,9 @@ const jwt = require("jsonwebtoken")
 const { logToConsole } = require("../utility/sample.utility")
 
 const oauthMiddleware = (req, res, next) => {
-    logToConsole("Log from oauth middleware", req.query.token)
-    const token = req.query.token
+    // logToConsole("Log from oauth middleware", req.query.token)
+    // logToConsole("Log from oauth middleware", req.cookies.jwt)
+    const token = req.cookies.jwt
 
     if (!token) return res.status(401).json({success: false, error: "Unauthorized"})
 

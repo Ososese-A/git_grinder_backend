@@ -1,0 +1,31 @@
+<h1 id="title"></h1>
+<p id="message"></p>
+<ul id="items"></ul>
+<h1>OAUTH FRONTEND</h1>
+
+<button id="test">Test login</button>
+<button id="send">Resend Email</button>
+<p id="title"></p>
+
+<script>
+    document.getElementById('test').addEventListener("click", () => {
+        fetch("/dashboard", {
+            method: "GET",
+        })
+            .then(res => res.json())
+            .then(data => {
+                document.getElementById("title").textContent = `Welcome ${data.user.userId}`
+            })
+    })
+
+    document.getElementById('send').addEventListener("click", () => {
+        fetch(
+            "/api/v1/oauth/confirmEmail/send", {
+                method: "GET",
+        })
+            .then( res => res.json() )
+            .then( data => {
+                document.getElementById("title").textContent = data.msg
+            })
+    })
+</script>

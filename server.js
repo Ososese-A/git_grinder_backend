@@ -12,10 +12,19 @@ const imageRoute = require("./routes/test.image.processor.route")
 const cors = require('cors')
 const githubPassport = require('./configs/oauth_strategies/github.strategy.config')
 const oauthMiddleware = require("./middleware/oauth.middleware")
+const cookieParser = require("cookie-parser")
 
 const app = express()
 
 app.use(cors())
+// remeber the cors configuration when they are on different backends and we are using cookies
+// app.use(
+//     cors({
+//         origin: "https://frontend.com",
+//         credentials: true
+//     })
+// )
+app.use(cookieParser())
 app.use(express.json())
 app.use(logger)
 
@@ -43,7 +52,7 @@ app.get("/home", (req, res) => {
 app.get("/dashboard", oauthMiddleware,  (req, res) => {
     console.log("from the dashboard")
     console.log(req.user)
-    res.status(200).json({msg: `This is the user ${req.user.userId}`})
+    res.status(200).json({msg: `This is the user ${req.user.userId}`, user: req.user})
 })
 
 const PORT = 9000 || process.env.PORT

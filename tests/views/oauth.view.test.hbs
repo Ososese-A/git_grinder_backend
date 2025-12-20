@@ -3,36 +3,12 @@
 <ul id="items"></ul>
 <h1>Hello World</h1>
 
+<button id="gitBtnA">Continue with github (option A)</button>
+
 <script>
-fetch('/api/')
+  document.getElementById('gitBtnA').addEventListener(
+    'click', () => {
+      window.location.href = '/api/v1/oauth/github'
+    }
+  )
 </script>
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-{{!-- <script>
-  fetch('/api/data')
-    .then(res => res.json())
-    .then(data => {
-      document.getElementById('title').textContent = data.title;
-      document.getElementById('message').textContent = data.message;
-      const list = document.getElementById('items');
-      data.items.forEach(item => {
-        const li = document.createElement('li');
-        li.textContent = item;
-        list.appendChild(li);
-      });
-    });
-</script> --}}
